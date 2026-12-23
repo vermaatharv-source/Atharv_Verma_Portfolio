@@ -144,7 +144,7 @@ if(!RM){let last=0;(function draw(now){requestAnimationFrame(draw);if(now-last<F
  })(0)}
 
 /* ---------- COMMAND PALETTE ---------- */
-const cmds=[...slides.map((s,i)=>['goto '+s.dataset.name,()=>goTo(i)]),...Object.keys(TH).map(t=>['theme: '+t,()=>setTheme(t)]),['copy email',copyMail],['open FarmFresh live',()=>window.open('https://farmfresh-marketplace.vercel.app/login','_blank')],['open GitHub',()=>window.open(gh,'_blank')]];
+const cmds=[...slides.map((s,i)=>['goto '+s.dataset.name,()=>goTo(i)]),...Object.keys(TH).map(t=>['theme: '+t,()=>setTheme(t)]),['copy email',copyMail],['open FarmFresh live',()=>window.open('https://getfarmfresh.in/','_blank')],['open GitHub',()=>window.open(gh,'_blank')]];
 let sel=0,list=cmds;
 function renderPal(){$('#palList').innerHTML=list.map((c,i)=>`<li class="${i===sel?'on':''}" data-i="${i}">${c[0]}</li>`).join('')}
 function openPal(){$('#pal').hidden=false;$('#palIn').value='';list=cmds;sel=0;renderPal();$('#palIn').focus()}
