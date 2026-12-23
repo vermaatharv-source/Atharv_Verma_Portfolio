@@ -47,7 +47,7 @@ $('#themes').innerHTML=Object.keys(TH).map(t=>`<button data-t="${t}" style="--c:
 $('#themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t,r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
  if(!document.startViewTransition||RM){setTheme(t);return}
  document.startViewTransition(()=>setTheme(t)).ready.then(()=>document.documentElement.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${Math.hypot(innerWidth,innerHeight)}px at ${x}px ${y}px)`]},{duration:850,easing:'cubic-bezier(.7,0,.2,1)',pseudoElement:'::view-transition-new(root)'}))};
-let saved;try{saved=localStorage.getItem('th')}catch(e){}setTheme(TH[saved]?saved:'matrix');
+let saved;try{saved=localStorage.getItem('th')}catch(e){}setTheme(saved && TH[saved] ? saved : 'matrix');
 
 /* ---------- RENDER ---------- */
 $('#log').innerHTML=log.map((c,i)=>`<div class="cm1${c[5]?' gold':''}" style="--i:${i}"><span class="hash">${c[0]}</span> <span class="ref">(${c[1]})</span> <span class="cm">${c[3]}</span><h3>${c[2]}</h3><p>${c[4]}</p></div>`).join('');
@@ -72,7 +72,7 @@ const slides=$$('.slide');
 $('#dots').innerHTML=slides.map((s,i)=>`<button data-go="${i}" data-l="${s.dataset.name}" aria-label="${s.dataset.name}"></button>`).join('');
 let cur=0;
 function setCur(i){cur=i;$$('#dots button').forEach((b,j)=>b.classList.toggle('on',j===i))}
-function goTo(i){i=Math.max(0,Math.min(slides.length-1,i));if(i===cur&&scrollY>10&&i!==0)return;
+function goTo(i){if(!slides.length)return;i=Math.max(0,Math.min(slides.length-1,i));if(i===cur&&scrollY>10&&i!==0)return;
  if(RM){slides[i].scrollIntoView();return}
  const w=$('#wipe');$('#wipeText').textContent=slides[i].dataset.name;w.classList.remove('go');void w.offsetWidth;w.classList.add('go');
  setTimeout(()=>{document.documentElement.style.scrollBehavior='auto';slides[i].scrollIntoView();document.documentElement.style.scrollBehavior=''},400)}
@@ -144,7 +144,7 @@ if(!RM){let last=0;(function draw(now){requestAnimationFrame(draw);if(now-last<F
  })(0)}
 
 /* ---------- COMMAND PALETTE ---------- */
-const cmds=[...slides.map((s,i)=>['goto '+s.dataset.name,()=>goTo(i)]),...Object.keys(TH).map(t=>['theme: '+t,()=>setTheme(t)]),['copy email',copyMail],['open FarmFresh live',()=>open('https://farmfresh-marketplace.vercel.app/login','_blank')],['open GitHub',()=>open(gh,'_blank')]];
+const cmds=[...slides.map((s,i)=>['goto '+s.dataset.name,()=>goTo(i)]),...Object.keys(TH).map(t=>['theme: '+t,()=>setTheme(t)]),['copy email',copyMail],['open FarmFresh live',()=>window.open('https://farmfresh-marketplace.vercel.app/login','_blank')],['open GitHub',()=>window.open(gh,'_blank')]];
 let sel=0,list=cmds;
 function renderPal(){$('#palList').innerHTML=list.map((c,i)=>`<li class="${i===sel?'on':''}" data-i="${i}">${c[0]}</li>`).join('')}
 function openPal(){$('#pal').hidden=false;$('#palIn').value='';list=cmds;sel=0;renderPal();$('#palIn').focus()}
@@ -169,7 +169,7 @@ let litPrev=null;const tr=$('#trail'),tx=tr.getContext('2d'),T=[];
 function rt(){if(innerWidth===tr.width&&innerHeight<=tr.height)return;tr.width=innerWidth;tr.height=Math.max(innerHeight,tr.height)}rt();addEventListener('resize',rt);
 let trailOn=false;
 function trailLoop(){tx.clearRect(0,0,tr.width,tr.height);T.forEach(p=>p.l-=.04);while(T.length&&T[0].l<=0)T.shift();
- tx.fillStyle=ac;T.forEach(p=>{tx.globalAlpha=p.l*.22;tx.beginPath();tx.arc(p.x,p.y,p.l*12,0,7);tx.fill();tx.globalAlpha=p.l*.8;tx.beginPath();tx.arc(p.x,p.y,p.l*5,0,7);tx.fill()});
+ tx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--ac').trim();T.forEach(p=>{tx.globalAlpha=p.l*.22;tx.beginPath();tx.arc(p.x,p.y,p.l*12,0,7);tx.fill();tx.globalAlpha=p.l*.8;tx.beginPath();tx.arc(p.x,p.y,p.l*5,0,7);tx.fill()});
  tx.globalAlpha=1;if(T.length)requestAnimationFrame(trailLoop);else{trailOn=false;tx.clearRect(0,0,tr.width,tr.height)}}
 const spotEl=$('.spot'),btns=$$('.btn');let pTick=false,pe=null;
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX;my=e.clientY;pe=e;if(!RM){T.push({x:mx,y:my,l:1});if(!trailOn){trailOn=true;requestAnimationFrame(trailLoop)}}
